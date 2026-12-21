@@ -1,0 +1,486 @@
+@import "tailwindcss";
+
+/* Dark-mode variant activates via a .dark class (used by shared UI components). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* -----
+   Semantic tokens.
+   Base app is the existing light editorial surface. The WatchBear navy palette
+   is applied per-screen via `style={WB_THEME}` (see components/watchbear/palette.ts),
+   which overrides these same tokens on its subtree, so shared UI components
+   re-skin themselves without per-component edits.
+   ----- */
+:root {
+  --background: #f9fafb;
+  --foreground: #111827;
+
+  /* Semantic aliases the design-kit components read. Kept in sync with the
+     light base above; WB_THEME remaps all of them on the WatchBear subtree. */
+  --bg: var(--background);
+  --fg: var(--foreground);
+  --accent: #635bff;
+  --muted: rgba(17, 24, 39, 0.55);
+  --line: rgba(17, 24, 39, 0.14);
+  --border: var(--line);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-border: var(--border);
+  --color-muted-foreground: var(--muted);
+
+  --font-sans: var(--font-grotesk), var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-spacemono), var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-bodoni), "Didot", "Bodoni MT", serif;
+  --font-script: var(--font-pinyon), cursive;
+
+  --animate-aurora: aurora 8s ease-in-out infinite alternate;
+  --animate-gradient: gradient 8s linear infinite;
+  --animate-blink-cursor: blink-cursor 1.2s step-end infinite;
+  --animate-ripple: ripple var(--duration, 2s) ease calc(var(--i, 0) * 0.2s) infinite;
+  --animate-orbit: orbit calc(var(--duration) * 1s) linear infinite;
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+}
+
+/* MagicUI animation keyframes */
+@keyframes aurora {
+  0%   { background-position: 0% 50%;   transform: rotate(-5deg) scale(0.9); }
+  25%  { background-position: 50% 100%; transform: rotate(5deg)  scale(1.1); }
+  50%  { background-position: 100% 50%; transform: rotate(-3deg) scale(0.95); }
+  75%  { background-position: 50% 0%;   transform: rotate(3deg)  scale(1.05); }
+  100% { background-position: 0% 50%;   transform: rotate(-5deg) scale(0.9); }
+}
+
+@keyframes gradient {
+  to { background-position: var(--bg-size, 300%) 0; }
+}
+
+@keyframes blink-cursor {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes ripple {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50%      { transform: translate(-50%, -50%) scale(0.9); }
+}
+
+@keyframes orbit {
+  0%   { transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg)); }
+  100% { transform: rotate(calc(var(--angle) * 1deg + 360deg)) translateY(calc(var(--radius) * 1px)) rotate(calc((var(--angle) * -1deg) - 360deg)); }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-100% - var(--gap))); }
+}
+
+@keyframes marquee-vertical {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(-100% - var(--gap))); }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* The WatchBear wordmark keeps its original face everywhere */
+.wordmark {
+  font-family: var(--font-geist-sans), -apple-system, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  background-image: linear-gradient(90deg, #635BFF, #9E7AFF);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+/* ----- Design-kit utility classes ----- */
+
+/* Page shell */
+.shell {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4.5vw, 4.5rem);
+}
+
+/* Tiny mono margin labels, NO.001 / SS-2026 */
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Display serif, poster-sized */
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+}
+
+/* Outlined display line */
+.display-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--fg);
+}
+
+.script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* Ticket-style oval around a word */
+.oval {
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  padding: 0.3em 0.9em;
+}
+
+.hairline {
+  border-top: 1px solid var(--line);
+}
+
+/* Landing page.
+   Pill geometry follows CODE/_standards/pills.md: a real radius, icons
+   concentric with the round end, text pushed in by r * (1 - pi/4). */
+.pill {
+  --h: 2.75rem;
+  --r: calc(var(--h) / 2);
+  --pad: 1.1em;
+  --icon: 1.125rem;
+  --text-edge: calc(var(--pad) + var(--r) * 0.2146);
+  --icon-edge: calc(var(--r) - var(--icon) / 2);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  height: var(--h);
+  padding-inline: 0;
+  border-radius: var(--r);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+}
+.pill > * { --edge: var(--text-edge); }
+.pill > svg {
+  --edge: var(--icon-edge);
+  width: var(--icon);
+  height: var(--icon);
+  flex: none;
+}
+.pill > :first-child { margin-inline-start: var(--edge); }
+.pill > :last-child { margin-inline-end: var(--edge); }
+.pill-sm { --h: 2.25rem; --pad: 0.9em; --icon: 1rem; font-size: 0.875rem; position: relative; }
+/* 36px pill, 44px hit area */
+.pill-sm::after { content: ""; position: absolute; inset: -4px 0; }
+
+.landing {
+  --surface: #0A0C1F;
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-reveal: 900ms;
+  /* Deep indigo satin for the hero and closing cards */
+  --gradient-card:
+    radial-gradient(70% 60% at 20% 10%, oklch(0.42 0.17 280 / 0.95), transparent 70%),
+    radial-gradient(60% 70% at 85% 30%, oklch(0.36 0.15 300 / 0.85), transparent 70%),
+    radial-gradient(80% 60% at 50% 110%, oklch(0.3 0.12 265), transparent 70%),
+    linear-gradient(180deg in oklch, oklch(0.24 0.09 275), oklch(0.16 0.06 270));
+  --scrim-card: linear-gradient(180deg, rgb(5 6 15 / 0.28), rgb(5 6 15 / 0.04) 45%, rgb(5 6 15 / 0.3));
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Grainy gradient card: hero and closing */
+.satin-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--gradient-card);
+}
+.satin-card::before,
+.satin-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.satin-card::before { background: var(--scrim-card); }
+.satin-card::after { background-image: var(--grain); opacity: 0.22; mix-blend-mode: overlay; }
+
+/* Plain surface cards for the content rows */
+.row-card {
+  border-radius: 1rem;
+  border: 1px solid rgb(165 160 255 / 0.13);
+  background: rgb(22 25 54 / 0.55);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+}
+
+/* Hero illustration */
+.hero-visual text { font-family: var(--font-grotesk), sans-serif; }
+.hero-visual .hv-title { font-size: 26px; fill: #EDF0FF; }
+.hero-visual .hv-big { font-size: 34px; fill: #EDF0FF; letter-spacing: -0.02em; }
+.hero-visual .hv-sub { font-size: 17px; fill: rgb(199 210 254 / 0.6); }
+.hero-visual .hv-label { font-size: 17px; fill: rgb(199 210 254 / 0.8); }
+.hero-visual .hv-amber { font-size: 15px; fill: #FBBF24; }
+.hero-visual .hv-rose { font-size: 15px; fill: #FB7185; }
+.hero-visual .hv-pulse {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 14 400;
+  stroke-dashoffset: 414;
+  animation: hv-travel 3.2s linear infinite;
+}
+.hero-visual .hv-pulse-flag { stroke: #FFE4E6; }
+@keyframes hv-travel { to { stroke-dashoffset: 0; } }
+
+/* Architecture graph */
+.arch-graph text { font-family: var(--font-grotesk), sans-serif; }
+.arch-node rect { fill: #0A0C1F; stroke: rgb(148 140 255 / 0.3); }
+.arch-node-accent rect { fill: rgb(99 91 255 / 0.16); stroke: rgb(158 122 255 / 0.7); }
+.arch-node-title { font-size: 18px; fill: #EDF0FF; }
+.arch-node-tech { font-size: 14px; fill: rgb(199 210 254 / 0.6); }
+.arch-node-holds { font-size: 12.5px; fill: #C7D2FE; }
+.arch-edge-label rect { fill: #0C0E21; stroke: rgb(148 140 255 / 0.2); }
+.arch-edge-label text { font-size: 13px; fill: rgb(199 210 254 / 0.75); }
+.arch-dot { fill: #9E7AFF; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-visual .hv-pulse, .arch-dot { display: none; }
+}
+
+/* Rise in once on scroll (Reveal.tsx adds .is-in) */
+.has-motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity var(--dur-reveal) var(--ease-out-soft), transform var(--dur-reveal) var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0s);
+}
+.has-motion [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* Hero arrival on load */
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+.arrive { animation: arrive 1s var(--ease-out-soft) both; animation-delay: var(--arrive-delay, 0s); }
+@media (prefers-reduced-motion: reduce) {
+  .arrive { animation: none; }
+}
+
+.pill-primary { background: var(--accent); color: #fff; }
+.pill-primary:hover { background: oklch(0.6 0.2 277); }
+.pill-quiet { border: 1px solid var(--line); color: var(--fg); }
+.pill-quiet:hover { border-color: rgb(237 240 255 / 0.32); }
+/* On the satin cards */
+.pill-light { background: #fff; color: #0A0C1F; }
+.pill-light:hover { background: rgb(255 255 255 / 0.86); }
+.pill-glass { background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.22); color: #fff; backdrop-filter: blur(8px); }
+.pill-glass:hover { background: rgb(255 255 255 / 0.16); }
+
+.landing .pill:focus-visible,
+.landing a:focus-visible,
+.landing summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.landing h1,
+.landing h2,
+.landing h3 { text-wrap: balance; }
+.landing p { text-wrap: pretty; }
+.landing .num { font-variant-numeric: tabular-nums; }
+
+/* Expandable rule rows: rotate the chevron when open */
+.landing details[open] .chevron { transform: rotate(180deg); }
+.landing details summary::-webkit-details-marker { display: none; }
+.landing details summary { list-style: none; }
+
+/* ----- MUI chart theming (navy) -----
+   Tooltips and some chart chrome are portaled to <body>, so these must be
+   global rather than scoped in a chart component's sx. */
+.MuiChartsTooltip-root .MuiChartsTooltip-paper,
+.MuiChartsTooltip-paper {
+  background-color: #0A0C1F !important;
+  background-image: none !important;
+  color: #EDF0FF !important;
+  border: 1px solid rgba(148, 140, 255, 0.22) !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5) !important;
+  overflow: hidden !important;
+}
+.MuiChartsTooltip-paper table,
+.MuiChartsTooltip-table,
+.MuiChartsTooltip-row,
+.MuiChartsTooltip-cell,
+.MuiChartsTooltip-labelCell,
+.MuiChartsTooltip-valueCell,
+.MuiChartsTooltip-markCell,
+.MuiChartsTooltip-paper th,
+.MuiChartsTooltip-paper td,
+.MuiChartsTooltip-paper caption {
+  color: #EDF0FF !important;
+  background-color: transparent !important;
+  border-color: rgba(148, 140, 255, 0.14) !important;
+}
+.MuiChartsTooltip-paper .MuiTypography-root {
+  color: #EDF0FF !important;
+}
+/* Clean pill look, drop the header caption + divider "window" chrome. */
+.MuiChartsTooltip-paper caption,
+.MuiChartsTooltip-paper .MuiChartsTooltip-caption,
+.MuiChartsTooltip-paper thead {
+  display: none !important;
+}
+.MuiChartsTooltip-paper .MuiChartsTooltip-row,
+.MuiChartsTooltip-paper tr {
+  border: none !important;
+}
+.MuiChartsTooltip-paper td,
+.MuiChartsTooltip-paper th {
+  border-top: none !important;
+  border-bottom: none !important;
+  padding: 6px 10px !important;
+}
+.MuiChartsTooltip-paper .MuiChartsTooltip-mark {
+  border-radius: 4px !important;
+}
+/* Popped pie/donut slice gets a bright ice border so the hovered (cursor or
+   legend) slice reads as "lifted".
+
+   MUI x-charts v8.27: both cursor hover and the controlled `highlightedItem`
+   (legend) feed the SAME highlight store, so the hovered/highlighted arc gets
+   BOTH the `MuiPieArc-highlighted` class AND the `data-highlighted` attribute
+   (PieArc.js sets `data-highlighted={isHighlighted || undefined}` and the
+   `highlighted` slot class from the same `isHighlighted` flag). The faded
+   siblings get `MuiPieArc-faded` / `data-faded` instead, never these, so
+   this rule only ever borders the one lifted arc, never the whole ring.
+
+   We match every form the highlighted arc can take (class + attribute, with
+   and without an explicit `="true"`) and add a `:hover` catch-all so a direct
+   cursor-hover always draws the border even if the highlight store hasn't
+   committed the class yet on the first paint. `px` unit + `non-scaling-stroke`
+   keep the 2px ice edge crisp through the pop (additionalRadius) animation on
+   the DonutStyled ring (paddingAngle + cornerRadius) too. */
+.MuiPieArc-root.MuiPieArc-highlighted,
+.MuiPieArc-root[data-highlighted],
+.MuiPieArc-root[data-highlighted="true"],
+.MuiPieArc-root:hover {
+  stroke: #EDF0FF !important;
+  stroke-width: 2px !important;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+/* Donut / pie legend labels */
+.MuiChartsLegend-series text,
+.MuiChartsLegend-root text,
+tspan.MuiChartsLegend-label {
+  fill: #C7D2FE !important;
+  font-size: 12px !important;
+}
+/* Axis tick labels legible on navy (x + y). MUI's default fill is dark. */
+.MuiChartsAxis-tickLabel,
+.MuiChartsAxis-tickLabel tspan,
+.MuiChartsAxis-directionX .MuiChartsAxis-tickLabel,
+.MuiChartsAxis-directionY .MuiChartsAxis-tickLabel {
+  fill: #AEB6D6 !important;
+}
+.MuiChartsAxis-line,
+.MuiChartsAxis-tick {
+  stroke: rgba(148, 140, 255, 0.16) !important;
+}
+
+/* ----- Motion discipline ----- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Slim navy custom scrollbar, replaces the default OS scrollbar on scroll containers */
+.wb-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99, 91, 255, 0.45) transparent;
+}
+.wb-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.wb-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.wb-scroll::-webkit-scrollbar-thumb {
+  background: rgba(99, 91, 255, 0.35);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.wb-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 91, 255, 0.6);
+  background-clip: content-box;
+}
+.wb-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Pain point cards: the problem by default, the WatchBear solution on hover, focus or tap */
+.pain-card { transition: border-color 300ms var(--ease-out-soft), background-color 300ms var(--ease-out-soft); }
+.pain-problem, .pain-solution { transition: opacity 280ms var(--ease-out-soft), transform 280ms var(--ease-out-soft); }
+.pain-solution { opacity: 0; transform: translateY(6px); }
+.pain-field rect { fill: rgb(199 210 254 / 0.14); transition: fill 360ms var(--ease-out-soft); }
+.pain-card[data-solved="true"],
+.pain-card:focus-visible { border-color: rgb(99 91 255 / 0.45); background: rgb(26 28 66 / 0.85); }
+.pain-card[data-solved="true"] .pain-problem,
+.pain-card:focus-visible .pain-problem { opacity: 0; transform: translateY(-6px); }
+.pain-card[data-solved="true"] .pain-solution,
+.pain-card:focus-visible .pain-solution { opacity: 1; transform: none; }
+.pain-card[data-solved="true"] .pain-field rect,
+.pain-card:focus-visible .pain-field rect { fill: rgb(99 91 255 / 0.42); }
+@media (hover: hover) {
+  .pain-card:hover { border-color: rgb(99 91 255 / 0.45); background: rgb(26 28 66 / 0.85); }
+  .pain-card:hover .pain-problem { opacity: 0; transform: translateY(-6px); }
+  .pain-card:hover .pain-solution { opacity: 1; transform: none; }
+  .pain-card:hover .pain-field rect { fill: rgb(99 91 255 / 0.42); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pain-card, .pain-problem, .pain-solution, .pain-field rect { transition: none; }
+  .pain-field rect { transition-delay: 0s !important; }
+}
+
+/* How it works: rule walkthrough */
+@media (min-width: 1024px) {
+  .rule-step { opacity: 0.32; transition: opacity 320ms var(--ease-out-soft); }
+  .rule-step[data-active="true"] { opacity: 1; }
+}
+.rule-picture { opacity: 0; transform: translateY(14px) scale(0.97); transition: opacity 420ms var(--ease-out-soft), transform 520ms var(--ease-out-soft); }
+.rule-picture[data-active="true"] { opacity: 1; transform: none; }
+.rule-progress { transform: scaleY(0); transition: transform 120ms linear; }
+@media (prefers-reduced-motion: reduce) {
+  .rule-step, .rule-picture, .rule-progress { transition: none; }
+}

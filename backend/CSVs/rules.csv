@@ -1,0 +1,6 @@
+rule_id,name,description,enabled,rule_type
+1,Large Value Transactions,Transaction absolute amount above a pre-defined threshold (e.g. CHF 10k),True,transaction
+2,High Risk Jurisdictions,Transaction to/from high-risk countries,True,transaction
+3,Smurfing,Multiple transactions for the same client below the reporting threshold e.g. CHF 10k within a short period,True,pattern
+4,Pass-Through,Incoming turnover volume similar to outgoing volume for the same client within a short period,True,pattern
+5,Unusual Transaction Patterns,Transactions that deviate from a customer's normal pattern of activity such as sudden increases in transaction frequency or value,True,pattern

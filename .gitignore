@@ -1,0 +1,31 @@
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+frontend/nextjs/.next/
+frontend/nextjs/out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Logs and local data
+*.log
+postgres_data/
+
+# Editor, OS and tool folders
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+.impeccable/
+graphify-out/
+coverage/
+*.swp

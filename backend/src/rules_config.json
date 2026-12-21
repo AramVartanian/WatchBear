@@ -1,0 +1,114 @@
+{
+  "rules": [
+    {
+      "id": 1,
+      "name": "Large Value Transactions",
+      "description": "Transaction absolute amount above a pre-defined threshold (e.g. CHF 10k)",
+      "parameters": [
+        {
+          "label": "Transaction absolute amount ≥",
+          "value": 100000,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "High Risk Jurisdictions",
+      "description": "Transaction to/from high-risk countries",
+      "parameters": [
+        {
+          "label": "Transaction absolute amount ≥",
+          "value": 10000,
+          "type": "number"
+        },
+        {
+          "label": "High-risk countries",
+          "value": [
+            "IR",
+            "KP",
+            "MM",
+            "AF",
+            "SY",
+            "YE",
+            "RU",
+            "BY",
+            "VE",
+            "IQ",
+            "LY",
+            "SO",
+            "SS",
+            "HT"
+          ],
+          "type": "countries"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Smurfing",
+      "description": "Multiple transactions for the same client below the reporting threshold e.g. CHF 10k within a short period e.g. 7 days",
+      "parameters": [
+        {
+          "label": "Total Transaction amount ≥",
+          "value": 10000,
+          "type": "number"
+        },
+        {
+          "label": "Number of transactions to same client ≥",
+          "value": 10,
+          "type": "number"
+        },
+        {
+          "label": "Within X day",
+          "value": 7,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Pass-Through",
+      "description": "Incoming turnover volume similar to outgoing volume for the same client within a short period",
+      "parameters": [
+        {
+          "label": "Credit / Debit turnover ≥",
+          "value": 50000,
+          "type": "number"
+        },
+        {
+          "label": "Discrepancy of Credit/Debit in % ≤",
+          "value": 10,
+          "type": "number"
+        },
+        {
+          "label": "Within X day ≤",
+          "value": 7,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Unusual Transaction Patterns",
+      "description": "Transactions that deviate from a customer's normal pattern of activity",
+      "parameters": [
+        {
+          "label": "Credit & Debit turnover ≥",
+          "value": 100000,
+          "type": "number"
+        },
+        {
+          "label": "Compute average of last X months",
+          "value": 7,
+          "type": "number"
+        },
+        {
+          "label": "Higher relative turnover to average in %",
+          "value": 49,
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

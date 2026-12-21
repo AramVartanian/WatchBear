@@ -1,0 +1,71 @@
+# WatchBear: Postgres, FastAPI backend and Next.js frontend.
+# Pinned project name so the existing Docker volume keeps its name.
+name: watchbear-code
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: watchbear_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    volumes:
+      - watchbear_postgres_data:/var/lib/postgresql/data
+    networks:
+      - watchbear_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: watchbear_backend
+    restart: unless-stopped
+    environment:
+      POSTGRES_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3020}
+      ENABLE_API_DOCS: ${ENABLE_API_DOCS:-false}
+    # Reachable from this machine only. The website talks to it over the Docker network.
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - watchbear_network
+
+  frontend:
+    build: ./frontend
+    container_name: watchbear_frontend
+    restart: unless-stopped
+    # Reachable from this machine only; on the server Caddy forwards public traffic to it.
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3020}:3000"
+    depends_on:
+      - backend
+    networks:
+      - watchbear_network
+
+  # Optional database browser for local use: docker compose --profile tools up
+  pgadmin:
+    image: dpage/pgadmin4:9
+    container_name: watchbear_pgadmin
+    profiles: ["tools"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-you@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-change-me}
+    ports:
+      - "127.0.0.1:5050:80"
+    networks:
+      - watchbear_network
+
+networks:
+  watchbear_network:
+    driver: bridge
+
+volumes:
+  watchbear_postgres_data:
