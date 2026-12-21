@@ -4,6 +4,7 @@ import { WB_THEME } from '@/components/watchbear/palette'
 
 import { AboutSection } from './AboutSection'
 import { ArchitectureSection } from './ArchitectureSection'
+import { FocusSection } from './FocusSection'
 import { Hero } from './Hero'
 import { LandingNav } from './LandingNav'
 import { Reveal } from './Reveal'
@@ -25,6 +26,7 @@ export function LandingPage() {
       <main id="main" className="relative z-[1]">
         <Hero />
         <PainPointsSection />
+        <FocusSection />
         <RulesSection />
         <ArchitectureSection />
         <AboutSection />

@@ -20,6 +20,30 @@ export const DATASET = [
   { value: '55,530', label: 'alerts from five rules' },
 ] as const
 
+export interface FocusPoint {
+  title: string
+  icon: 'triage' | 'workflow' | 'explain'
+  text: string
+}
+
+export const FOCUS_POINTS: readonly FocusPoint[] = [
+  {
+    title: 'Rapid triage',
+    icon: 'triage',
+    text: 'Filter and sort the alert queue by rule, status, amount and date, and see on the dashboard where alerts pile up over time.',
+  },
+  {
+    title: 'One place to work a case',
+    icon: 'workflow',
+    text: 'Set a status, escalate a case and leave comments for the next analyst, right next to the evidence.',
+  },
+  {
+    title: 'Explainable alerts',
+    icon: 'explain',
+    text: 'Every alert names the rule it broke and opens on the transactions behind it, drawn as a chart. The reason is never a guess.',
+  },
+] as const
+
 export interface Rule {
   name: string
   glyph: 'large' | 'jurisdiction' | 'smurfing' | 'passthrough' | 'unusual'
