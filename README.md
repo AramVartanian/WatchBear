@@ -87,4 +87,4 @@ docker-compose.yml   Postgres, API and frontend
 
 ## License
 
-[MIT](LICENSE).
+All rights reserved. The code is here to read, not to reuse. See [LICENSE](LICENSE).
