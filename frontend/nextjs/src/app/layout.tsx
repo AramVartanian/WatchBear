@@ -1,14 +1,8 @@
-import type { Metadata } from "next";
-import {
-  Geist,
-  Geist_Mono,
-  Bodoni_Moda,
-  Space_Grotesk,
-  Space_Mono,
-  Pinyon_Script,
-} from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import LayoutClient from "./LayoutClient";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,14 +12,6 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-// Design-kit fonts, exposed as the --font-* CSS vars that globals.css maps to
-// Tailwind's font-display / font-sans / font-mono / font-script utilities.
-const bodoni = Bodoni_Moda({
-  variable: "--font-bodoni",
-  subsets: ["latin"],
-  display: "swap",
 });
 
 const spaceGrotesk = Space_Grotesk({
@@ -41,31 +27,34 @@ const spaceMono = Space_Mono({
   display: "swap",
 });
 
-const pinyon = Pinyon_Script({
-  variable: "--font-pinyon",
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "WatchBear",
-  description: "Novel visualizations for anti-money laundering work. A student project from ETH Zürich.",
-  openGraph: {
-    title: "WatchBear: visualizing the invisible",
-    description: "Novel visualizations for anti-money laundering work. A student project from ETH Zürich, pitched to Julius Bär.",
-    url: "https://watchbear.ch",
-    siteName: "WatchBear",
-    images: [
-      {
-        url: "https://watchbear.ch/images/logo.png",
-        width: 660,
-        height: 860,
-        alt: "WatchBear",
-      },
-    ],
-    type: "website",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "WatchBear: anti-money-laundering alerts, visualized",
+    template: "%s | WatchBear",
   },
+  description: SITE_DESCRIPTION,
+  applicationName: "WatchBear",
+  authors: [{ name: "Aram Vartanian", url: "https://www.linkedin.com/in/aramvartanian1" }],
+  creator: "Aram Vartanian",
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "WatchBear",
+    title: "WatchBear: visualizing the invisible",
+    description: SITE_DESCRIPTION,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WatchBear: visualizing the invisible",
+    description: SITE_DESCRIPTION,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0C0E21",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -76,7 +65,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${bodoni.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${pinyon.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${spaceMono.variable} antialiased`}
         style={{ background: "#05060F" }}
       >
         <LayoutClient>{children}</LayoutClient>

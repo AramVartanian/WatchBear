@@ -1,0 +1,19 @@
+# WatchBear
+
+> WatchBear turns anti-money-laundering (AML) alerts into visualizations, so a compliance analyst sees the pattern behind each case at a glance. It is a working demo on synthetic data, live at https://watchbear.ch.
+
+WatchBear was built as a group project in the Fundamentals of Web Engineering course at ETH Zürich in autumn 2025, with the Interactive Visualization and Intelligence Augmentation Lab, and was pitched to Julius Bär. It was designed and mostly built by Aram Vartanian, together with Brian Rüegg, Jane Jehmlich and Kai Schmidli.
+
+## What it does
+
+- Five detection rules flag suspicious transfers: large value transactions (one payment of CHF 100,000 or more), high-risk jurisdictions (CHF 10,000 or more to or from a high-risk country), smurfing (ten or more payments in a week, each just under CHF 10,000), pass-through (over CHF 50,000 in and out again within a week) and unusual patterns (a month far above the client's own average).
+- Every alert opens on a visualization of the transactions behind it: payments by size, a world map of partners, daily bars against the reporting limit, money in and out side by side, or a breakdown by country and counterparty.
+- Analysts can filter and sort the alert queue, set statuses, escalate cases and leave comments. In the public demo these changes stay in the visitor's own browser.
+- The demo dataset has 10,000 synthetic clients, 2.4 million transactions and 55,530 alerts.
+
+## Links
+
+- [Live demo](https://watchbear.ch/dashboard): the alert dashboard on synthetic data
+- [Project overview](https://watchbear.ch): what WatchBear is, the five rules and the architecture
+- [Source code](https://github.com/AramVartanian/WatchBear): Next.js, FastAPI and PostgreSQL
+- [Aram Vartanian on LinkedIn](https://www.linkedin.com/in/aramvartanian1)

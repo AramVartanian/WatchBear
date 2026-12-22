@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 
 import { LandingPage } from "@/components/landing/LandingPage";
+import { StructuredData } from "@/components/landing/StructuredData";
 
 export const metadata: Metadata = {
-  title: "WatchBear: visualizing the invisible",
-  description:
-    "Novel visualizations for anti-money laundering work. A student project from ETH Zürich, pitched to Julius Bär. Try it on an example dataset.",
+  title: { absolute: "WatchBear: anti-money-laundering alerts, visualized" },
+  alternates: { canonical: "/" },
 };
 
 // Root route is the project landing page (LayoutClient renders "/" without the
 // app sidebar). The app itself starts at /dashboard.
 export default function Home() {
-  return <LandingPage />;
+  return (
+    <>
+      <StructuredData />
+      <LandingPage />
+    </>
+  );
 }
