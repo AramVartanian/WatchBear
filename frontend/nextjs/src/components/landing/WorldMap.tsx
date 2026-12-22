@@ -4,6 +4,25 @@ const BASE_FILL = 'rgb(199 210 254 / 0.16)'
 const SHADE = '#9E7AFF'
 const FLAG = '#FB7185'
 
+const countryId = (index: number) => `wb-world-${index}`
+
+/**
+ * The country shapes, written into the page once. Every WorldMap reuses them
+ * with <use>, so six small maps cost one copy of the outlines instead of six.
+ * Render it once per page, before any WorldMap.
+ */
+export function WorldMapDefs() {
+  return (
+    <svg aria-hidden="true" focusable="false" width="0" height="0" className="absolute">
+      <defs>
+        {WORLD_COUNTRIES.map(([code, path], index) => (
+          <path key={`${code}-${index}`} id={countryId(index)} d={path} />
+        ))}
+      </defs>
+    </svg>
+  )
+}
+
 interface WorldMapProps {
   x: number
   y: number
@@ -21,23 +40,22 @@ export function WorldMap({ x, y, width, shaded = {}, flagged = [] }: WorldMapPro
 
   return (
     <svg x={x} y={y} width={width} height={height} viewBox={`0 0 ${WORLD_VIEWBOX.width} ${WORLD_VIEWBOX.height}`}>
-      {WORLD_COUNTRIES.map(([code, path], index) => {
-        const isFlagged = flaggedSet.has(code)
-        const strength = shaded[code]
-        const fill = isFlagged ? FLAG : strength !== undefined ? SHADE : BASE_FILL
-        const fillOpacity = isFlagged ? 0.55 : strength !== undefined ? 0.25 + strength * 0.65 : 1
-        return (
-          <path
-            key={`${code}-${index}`}
-            d={path}
-            fill={fill}
-            fillOpacity={fillOpacity}
-            stroke={isFlagged ? FLAG : 'none'}
-            strokeWidth={isFlagged ? 1.2 : 0}
-            strokeLinejoin="round"
-          />
-        )
-      })}
+      <g fill={BASE_FILL}>
+        {WORLD_COUNTRIES.map(([code], index) => {
+          const key = `${code}-${index}`
+          const href = `#${countryId(index)}`
+          if (flaggedSet.has(code)) {
+            return (
+              <use key={key} href={href} fill={FLAG} fillOpacity={0.55} stroke={FLAG} strokeWidth={1.2} strokeLinejoin="round" />
+            )
+          }
+          const strength = shaded[code]
+          if (strength !== undefined) {
+            return <use key={key} href={href} fill={SHADE} fillOpacity={0.25 + strength * 0.65} />
+          }
+          return <use key={key} href={href} />
+        })}
+      </g>
     </svg>
   )
 }
